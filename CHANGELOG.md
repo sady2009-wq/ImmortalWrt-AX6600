@@ -4,6 +4,43 @@
 
 ---
 
+## 2026-12-27 — `ax6600-20261227_0600-r0-edf4fc4`
+
+- **Release Tag**：`ax6600-20261227_0600-r0-edf4fc4`
+- **上游基准**：`VIKINGYFY/immortalwrt` `owrt` @ `edf4fc4`（对比 `d71651a` 新增 `6` 个提交）
+- **本仓库提交**：`d98bdea`（默认关闭 `nss-wifi-drv` 闭源微码接管，全面切换纯开源主机路径）
+- **CI 构建**：Workflow Run `#52014909901`（`prepare` `2s` + `build (docker)` `24m2s` / `build (nodocker)` `22m22s` 并行 + `release` `44s`）
+
+### 双版本固件清单
+| 版本 | 类型 | 文件名 | 大小 | SHA256 |
+| :---: | :---: | :--- | :---: | :--- |
+| **有 Docker 版**（`docker`） | Factory | `immortalwrt-ax6600-docker-jdcloud_re-cs-02-20261227_0600-squashfs-factory.bin` | `117.36 MiB`（`123,057,910` 字节） | `ea1584b166764fd79db39bdc7d029883e2d837eed0d8290655cd46abc6b0490c` |
+| **有 Docker 版**（`docker`） | Sysupgrade | `immortalwrt-ax6600-docker-jdcloud_re-cs-02-20261227_0600-squashfs-sysupgrade.bin` | `117.04 MiB`（`122,726,672` 字节） | `d5e6b4bb34999e895b3453177e4272d8199026ed727729828ecaf4651ba01dce` |
+| **无 Docker 版**（`nodocker`） | Factory | `immortalwrt-ax6600-nodocker-jdcloud_re-cs-02-20261227_0600-squashfs-factory.bin` | `59.76 MiB`（`62,663,344` 字节） | `62ac169ab36bc632939e0a4da13a727f19303c866fb96fbfc8e10a7bcfcccbf9` |
+| **无 Docker 版**（`nodocker`） | Sysupgrade | `immortalwrt-ax6600-nodocker-jdcloud_re-cs-02-20261227_0600-squashfs-sysupgrade.bin` | `59.46 MiB`（`62,351,632` 字节） | `a79f3ed98e49ea14f8c4eead57d971d7a28caf14533f9b0042690ef600c982f0` |
+
+### 重点稳定性修复：默认关闭 `kmod-nss-wifi-drv` 闭源微码接管
+- **根因说明**：上游 `VIKINGYFY/immortalwrt` 在 `ipq60xx` `DEFAULT_PACKAGES` 中默认编入 `kmod-nss-wifi-drv`（包名不含 `qca-`，绕过了早期 `kmod-qca-nss-*` 排除断言），开机默认以 `offload='1'` 启动闭源微码 `qca-nss0-retail-12.5.bin` 并接管全部以太网口 RX 收包环（`fw_ports=0x3e`）。多轮实机监测定位该路径会每 10–35 分钟触发持续 20–120 秒的隐性微断流（PPPoE 第一跳网关丢包 `1.04%–1.90%`、外部连通性同步中断，但 Linux 网卡、PPE 及 NSS 错误计数均无记录），并常驻占用约 `120 MiB` 内存。
+- **修复方案**：保留 `kmod-nss-wifi-drv` 满足 `ath11k` 符号依赖，双层固化停用闭源微码：
+  1. `Scripts/Settings.sh` + CI 断言将默认 `nss-wifi.config` 改为 `option offload '0'`（全新刷机直接生效）；
+  2. `files/etc/uci-defaults/zz-99-custom-defaults` 新增一次性迁移 `nss_offload_migrated`（在 `S10boot`、早于 `S19nss-wifi` 执行），旧版**保留配置升级**首次开机自动迁为 `'0'`，后续用户手动改回 `'1'` 不会被覆盖。
+- **实测改善效果**：关闭后连续 60 分钟全链路对比测试——四路 ICMP 丢包 `0.00%`（0/354）、应用层 DNS 与海外探测 `0.00%` 失败（0/119）、外部 Tailscale 探活 `0.00%` 失败（0/237，延迟中位数降约 `14 ms`）、异常事件从 `14–18` 次降至 **`0`** 次，可用内存从 `375–398 MiB` 提升至 **`482–511 MiB`**（释放约 **`120 MiB`**）。
+
+### 上游核心改动（`d71651a` → `edf4fc4`，新增 `6` 个提交）
+- **`824a48b`**：Qualcomm PPE PPPoE 在遇到不支持的转发路径时优雅回退至软件转发（仅对 `EOPNOTSUPP` 回退，保留其他错误）。
+- **`edf4fc4` / `f9a168a` / `b7784d9` / `9676ba3`**：`luci-app-router-tool` 修复复用以太网 WAN 口配对、多 WAN 预设一致性及 DHCP 池/标量 WAN 区域识别（同步保留 `ad18cd1` 等上游提交）。
+
+### 内置核心组件版本（两版共享）
+- **Kernel**：`6.18.68~680deaa389588cfe5a00a6a2c9caf3e5-r1`（有 Docker 版）/ `6.18.68~280d81ece4542ce49615023651f9a6b0-r1`（无 Docker 版）+ **Detached BTF**：`vmlinux-btf` `6.18.68-r1`
+- **无线驱动**：`kmod-ath11k` / `kmod-ath11k-ahb` / `kmod-ath11k-pci` `6.18.68.7.2-r90`（`kmod-nss-wifi-drv` `6.18.68.20261221-r1` 仅作符号依赖保留，默认停用闭源微码）
+- **默认主题与统计**：`luci-theme-carbon` `1.2.6-r1`（`987f016`）+ `nlbwmon` `2025.06.02~29236be6-r2`
+- **Honk 全家桶**：`honk` `0.1.0_beta8-r1` + `luci-app-honk` `26.358.65972~e28378f` + `luci-lib-daeuniverse` `26.358.65972~e28378f`（`e28378f`）
+- **Tailscale & 存储**：`tailscale` `1.106.5-r1` + `luci-app-tailscale-community` `26.358.33286~d350e7c` + `samba4-server` `4.24.5-r3` + `wsdd2` `2023.12.21~b676d8ac-r2` + `luci-app-partexp` `2.0.5-r20260318`（`ef79d6b`）+ `luci-app-athena-led` `20261224-r2`
+- **系统与网络组件**：`firewall4` `2026.11.08~3722eadc-r9` + `fullconenat-sonic` `20261224-r1` + `luci-app-fullconenat-sonic` `20261224-r2`
+- **仅有 Docker 版（`docker`）额外包含**：`dockerd` `29.6.1-r1` + `docker` `29.6.1-r1` + `docker-compose` `5.8.1-r1` + `tini` `0.19.0-r4` + `luci-app-dockerman` `26.358.33286~d350e7c`（共 `410` 个包；**无 Docker 版**共 `373` 个包）
+
+---
+
 ## 2026-12-26 — `ax6600-20261226_2131-r0-d71651a`
 
 - **Release Tag**：`ax6600-20261226_2131-r0-d71651a`
