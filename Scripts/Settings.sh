@@ -127,6 +127,13 @@ PY_NET
 grep -q 'ucidef_set_interfaces_lan_wan "wan lan2 lan3 lan4" "lan1"' "$NET_BOARD"
 echo "✅ 02_network 网口角色已互换 (LAN: wan+lan2+lan3+lan4, WAN: lan1)"
 
+# 3c. 默认关闭 nss-wifi-drv 闭源固件接管（改走纯开源 Linux qca-edma / qca-ppe 主机路径，规避闭源收包环偶发微断流并释放约 120 MiB 内存）
+NSS_WIFI_CFG="./package/qca-nss/nss-wifi-drv/files/nss-wifi.config"
+test -f "$NSS_WIFI_CFG"
+sed -i "s/^\([[:space:]]*option offload '\)1'/\10'/" "$NSS_WIFI_CFG"
+grep -qE "^[[:space:]]*option offload '0'" "$NSS_WIFI_CFG"
+echo "✅ nss-wifi.config 默认已设为 offload='0'（纯开源主机路径）"
+
 # 4. 闪存寿命保护：合规初始化每周 fstrim 定时任务（防止高频 Docker 磨损 eMMC）
 INIT_DIR="./package/base-files/files/etc/init.d"
 RCD_DIR="./package/base-files/files/etc/rc.d"

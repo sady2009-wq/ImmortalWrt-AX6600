@@ -43,7 +43,7 @@
 
 ### 1. 硬件架构与平台调优
 - **硬件平台**：Qualcomm IPQ6010（4 核 Cortex-A53 1.8 GHz / **1 GB RAM** / eMMC / QCA8081 2.5G 口），原生启用大内存模式保障高并发三频无线稳定。
-- **低温开源加速**：采用 `VIKINGYFY` 开源 **Qualcomm PPE + Flowtable + SONiC FullCone NAT1**（替代高发热闭源 NSS），内置 QCA8081 2.5G 口时钟修复防止出方向丢包或掉速。
+- **低温开源加速**：采用 `VIKINGYFY` 开源 **Qualcomm PPE + Flowtable + SONiC FullCone NAT1**（替代高发热闭源 NSS），内置 QCA8081 2.5G 口时钟修复防止出方向丢包或掉速。在移除旧版 `kmod-qca-nss-*` 基础上，本固件同时将上游默认带入的 `kmod-nss-wifi-drv` 设为默认关闭闭源微码（`nss-wifi.general.offload='0'`，全新刷机与保留配置升级均自动一次性迁移），改走纯开源 Linux 原生 `qca-edma` + `qca-ppe` + `ath11k` 主机路径，规避闭源收包环导致的周期性隐性微断流并释放约 **`120 MiB`** 可用内存（如确有需要仍可手动改回 `'1'` 并重启）。
 - **系统稳定性与寿命保护**：开启 TCP `BBR` + `zram-swap` 提升突发抗压能力；全新刷机自动初始化每周日 `04:00` eMMC `fstrim` 维护任务，默认配置 Docker 容器日志轮转（`10m` × 3 份）延长板载闪存寿命。
 - **默认禁用硬件流表卸载**：出厂 `firewall` 默认保持 `flow_offloading='0'`，确保 `honk` 的 eBPF 透明代理完整接管流量（不启用 `honk` 时可在后台随时开启）。
 
@@ -113,13 +113,13 @@
 │       └── luci-overview.jpg              # Carbon 主题首页状态界面预览图
 ├── Scripts/
 │   ├── Packages.sh                        # 拉取 Carbon、partexp 与 daeuniverse，封装 honk 与 vmlinux-btf
-│   └── Settings.sh                        # 设置 192.168.2.1、三频默认 SSID/信道、2.5G/LAN1 互换、fstrim 与 keep.d
+│   └── Settings.sh                        # 设置 192.168.2.1、三频默认 SSID/信道、2.5G/LAN1 互换、默认关闭 nss-wifi offload、fstrim 与 keep.d
 ├── files/
 │   ├── etc/
 │   │   ├── apk/                           # @daeuniverse 源与签名公钥
 │   │   ├── rc.button/{BTN_1,wps}          # 小键开关 LED 屏 / 大键长按 3 秒熄屏重启
 │   │   ├── sysctl.d/99-ax6600-bbr.conf    # 开启 TCP BBR + fq
-│   │   └── uci-defaults/zz-99-custom-defaults  # Carbon 默认主题、禁用 flow_offloading 与 Docker 日志轮转
+│   │   └── uci-defaults/zz-99-custom-defaults  # Carbon 默认主题、禁用 flow_offloading、一次性迁移 nss-wifi offload=0 与 Docker 日志轮转
 │   ├── usr/bin/ipv6-switch                # 通用 IPv6 三模切换核心脚本
 │   └── ...                                # IPv6 开关 LuCI 界面、ACL 与菜单
 ├── AGENTS.md                              # AI 助手脱敏、编译与产物校验规范

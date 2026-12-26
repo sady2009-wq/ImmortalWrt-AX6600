@@ -309,6 +309,12 @@ jobs:
             FAIL=1
           fi
 
+          NSS_WIFI_CFG="package/qca-nss/nss-wifi-drv/files/nss-wifi.config"
+          if [ ! -f "$NSS_WIFI_CFG" ] || ! grep -qE "^[[:space:]]*option offload '0'" "$NSS_WIFI_CFG"; then
+            echo "::error::[$VARIANT] 断言失败: nss-wifi.config 未设为默认关闭 offload='0'!"
+            FAIL=1
+          fi
+
           if [ "$FAIL" -ne 0 ]; then
             echo "::error::[$VARIANT] 配置断言门禁失败，终止编译!"
             exit 1
@@ -428,6 +434,7 @@ jobs:
           body: |
             ## ImmortalWrt AX6600 开源定制固件 (JDCloud RE-CS-02) — `${{ needs.prepare.outputs.rev }}`
             - **源码上游**: `VIKINGYFY/immortalwrt` (`owrt` @ `${{ needs.prepare.outputs.wrt_hash }}`, Linux 6.18 LTS + 开源 PPE)
+            - **默认纯开源主机路径（关闭 NSS 微码）**: 默认设置 `nss-wifi.general.offload='0'`（全新刷机与保留配置升级均自动生效），改走 Linux 原生 `qca-edma` + `qca-ppe` + `ath11k` 主机路径，规避上游 `kmod-nss-wifi-drv` 闭源固件接管收包导致的周期性微断流并释放约 `120 MiB` 可用内存
             - **双版本发布（统一命名）**:
               - **有 Docker 版**（`immortalwrt-ax6600-docker-*.bin`）：含 Docker / Dockerman / Compose 全家桶 + Samba4 + `partexp` + Honk + Tailscale + Carbon
               - **无 Docker 版**（`immortalwrt-ax6600-nodocker-*.bin`）：不含 Docker，更轻量，完整保留 Samba4 + `partexp` + Honk + Tailscale + Carbon + 按键/网口定制
