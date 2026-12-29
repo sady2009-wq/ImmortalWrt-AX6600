@@ -200,7 +200,7 @@ jobs:
           echo 'CONFIG_CCACHE_DIR="/mnt/build_wrt/.ccache"' >> .config
           echo 'CONFIG_GOLANG_BUILD_CACHE_DIR="/mnt/build_wrt/.go-build"' >> .config
 
-          WRT_IP="192.168.2.1" WRT_NAME="ImmortalWrt-AX6600" "$GITHUB_WORKSPACE/Scripts/Settings.sh"
+          WRT_IP="192.168.1.1" WRT_NAME="ImmortalWrt-AX6600" "$GITHUB_WORKSPACE/Scripts/Settings.sh"
           "$GITHUB_WORKSPACE/.github/scripts/prepare-build-host.sh"
 
           make defconfig -j$(nproc)
@@ -436,13 +436,13 @@ jobs:
             - **源码上游**: `VIKINGYFY/immortalwrt` (`owrt` @ `${{ needs.prepare.outputs.wrt_hash }}`, Linux 6.18 LTS + 开源 PPE)
             - **默认纯开源主机路径（关闭 NSS 微码）**: 默认设置 `nss-wifi.general.offload='0'`（全新刷机与保留配置升级均自动生效），改走 Linux 原生 `qca-edma` + `qca-ppe` + `ath11k` 主机路径，规避上游 `kmod-nss-wifi-drv` 闭源固件接管收包导致的周期性微断流并释放约 `120 MiB` 可用内存
             - **双版本发布（统一命名）**:
-              - **有 Docker 版**（`immortalwrt-ax6600-docker-*.bin`）：含 Docker / Dockerman / Compose 全家桶 + Samba4 + `partexp` + Honk + Tailscale + Carbon
-              - **无 Docker 版**（`immortalwrt-ax6600-nodocker-*.bin`）：不含 Docker，更轻量，完整保留 Samba4 + `partexp` + Honk + Tailscale + Carbon + 按键/网口定制
+              - **有 Docker 版**（`immortalwrt-ax6600-docker-*.bin`）：含 Docker / Dockerman / Compose 全家桶 + Samba4 + `partexp` + Honk +  + Carbon
+              - **无 Docker 版**（`immortalwrt-ax6600-nodocker-*.bin`）：不含 Docker，更轻量，完整保留 Samba4 + `partexp` + Honk +  + Carbon + 按键/网口定制
             - **默认主题**: `luci-theme-carbon` + `nlbwmon`（保留 `bootstrap` 兜底）
             - **三频出厂默认**: `2.4G` `X--X` (ch6/HE20)、`5.2G` `X+` (ch36/HE160)、`5.8G` `X` (ch149/HE80)，默认无密码、美区 US
             - **默认网口**: 2.5G 口 (`wan`) 已改为 LAN 口，第 1 个千兆口 (`lan1`) 已改为默认 WAN 口
             - **物理按键**: 小键短按开关 LED 屏，大键长按 3 秒熄屏并重启
-            - **默认后台**: `192.168.2.1` / 空密码；刷机前请确认已刷扩容 GPT 分区表（`rootfs` ≥ 256 MB）
+            - **默认后台**: `192.168.1.1` / 空密码；刷机前请确认已刷扩容 GPT 分区表（`rootfs` ≥ 256 MB）
 
       - name: 清理旧 Release（保留最近 3 版）
         uses: actions/github-script@v9
