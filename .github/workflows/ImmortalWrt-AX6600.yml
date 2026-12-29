@@ -221,8 +221,6 @@ jobs:
             CONFIG_PACKAGE_luci-app-honk \
             CONFIG_PACKAGE_luci-lib-daeuniverse \
             CONFIG_PACKAGE_vmlinux-btf \
-            CONFIG_PACKAGE_tailscale \
-            CONFIG_PACKAGE_luci-app-tailscale-community \
             CONFIG_PACKAGE_luci-theme-carbon \
             CONFIG_PACKAGE_nlbwmon \
             CONFIG_PACKAGE_luci-app-nlbwmon \
