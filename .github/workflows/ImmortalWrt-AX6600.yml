@@ -1,4 +1,4 @@
-name: ImmortalWrt-AX6600固件构建
+name: ImmortalWrt-AX6600
 
 on:
   workflow_dispatch:
