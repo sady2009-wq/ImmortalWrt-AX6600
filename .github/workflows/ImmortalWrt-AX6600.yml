@@ -10,7 +10,7 @@ on:
           - all
           - docker
           - nodocker
-        default: all
+        default: nodocker
 
 env:
   REPO_URL: https://github.com/VIKINGYFY/immortalwrt.git
