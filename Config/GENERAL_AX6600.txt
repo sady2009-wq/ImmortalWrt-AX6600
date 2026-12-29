@@ -1,4 +1,4 @@
-# ImmortalWrt-AX6600 (JDCloud RE-CS-02) 共享基础配置（docker / nodocker 双版本共用：Honk/BTF + Tailscale + Carbon + Samba4 + partexp）
+# ImmortalWrt-AX6600 (JDCloud RE-CS-02) 共享基础配置（docker / nodocker 双版本共用：Honk/BTF +  + Carbon + Samba4 + partexp）
 
 # --- 基础构建参数与硬件优化（Linux 6.18 DTS 原生管理 ath11k 内存模式）---
 CONFIG_CCACHE=y
