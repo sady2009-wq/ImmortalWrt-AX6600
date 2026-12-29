@@ -202,7 +202,7 @@ exit 0
 EOF_FSTRIM_UCI
 chmod +x "$UCI_DEF_DIR/98-default-fstrim"
 
-# 5. 保留配置升级白名单（Docker / Carbon / Honk / Tailscale / SSH）
+# 5. 保留配置升级白名单（Docker / Carbon / Honk / SSH）
 KEEP_DIR="./package/base-files/files/lib/upgrade/keep.d"
 mkdir -p "$KEEP_DIR"
 cat > "$KEEP_DIR/99-ax6600-custom" << 'EOF_KEEP'
@@ -211,7 +211,6 @@ cat > "$KEEP_DIR/99-ax6600-custom" << 'EOF_KEEP'
 /www/luci-static/carbon/custom
 /etc/apk/repositories.d/daeuniverse.list
 /etc/apk/keys/daeuniverse.pem
-/etc/tailscale/tailscaled.state
 /root/.ssh/
 EOF_KEEP
 chmod 644 "$KEEP_DIR/99-ax6600-custom"
