@@ -219,6 +219,8 @@ jobs:
             CONFIG_PACKAGE_firewall4 \
             CONFIG_PACKAGE_honk \
             CONFIG_PACKAGE_luci-app-honk \
+            CONFIG_PACKAGE_luci-app-dae \
+            CONFIG_PACKAGE_luci-app-daed \
             CONFIG_PACKAGE_luci-lib-daeuniverse \
             CONFIG_PACKAGE_vmlinux-btf \
             CONFIG_PACKAGE_luci-theme-carbon \
