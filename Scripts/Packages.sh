@@ -29,8 +29,6 @@ rm -rf daeuniverse
 git clone --depth=1 https://github.com/daeuniverse/openwrt-packages.git daeuniverse
 # 保留 daeuniverse/.git 以便 luci.mk 为 luci-app-honk / luci-lib-daeuniverse 生成正确版本号
 rm -rf \
-	daeuniverse/dae \
-	daeuniverse/luci-app-dae \
 	daeuniverse/vmlinux-btf-builtin \
 	daeuniverse/.github \
 	daeuniverse/docs \
